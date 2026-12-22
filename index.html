@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#090d13">
+  <title>Drift District</title>
+</head>
+<body>
+  <div id="game"></div>
+  <div id="hud">
+    <div class="topbar"><div class="brand">DRIFT <b>DISTRICT</b></div><div id="modeLabel">FREE DRIVE</div></div>
+    <div class="speed"><span id="speed">000</span><small>KM/H</small></div>
+    <div class="gear" id="gear">1</div>
+    <div class="progress" id="progress">CITY RUN</div>
+    <div class="menu" id="menu">
+      <div class="panel">
+        <div class="eyebrow">MOBILE DRIFT EXPERIENCE</div>
+        <h1>DRIFT <span>DISTRICT</span></h1>
+        <p>Свободный дрифт и испытания на длинной трассе.</p>
+        <button id="driveBtn">ВОЙТИ В ГОРОД</button>
+        <button class="secondary" id="skillBtn">SKILL TEST</button>
+        <button class="secondary" id="garageBtn">ГАРАЖ И ТЮНИНГ</button>
+        <div class="hint">ПОВЕРНИ ТЕЛЕФОН ГОРИЗОНТАЛЬНО</div>
+      </div>
+    </div>
+    <div class="garage hidden" id="garage">
+      <div class="garageCard">
+        <h2>ГАРАЖ</h2>
+        <div class="carname" id="carName">NIGHTRUN S</div>
+        <div class="carselect"><button id="prevCar">‹</button><button id="nextCar">›</button></div>
+        <label>МОЩНОСТЬ <input id="power" type="range" min="1" max="10" value="6"></label>
+        <label>СЦЕПЛЕНИЕ <input id="grip" type="range" min="1" max="10" value="5"></label>
+        <button id="backGarage">НАЗАД</button>
+      </div>
+    </div>
+    <div class="controls hidden" id="controls">
+      <div class="steer"><button data-control="left">◀</button><button data-control="right">▶</button></div>
+      <div class="pedals"><button data-control="brake">ТОРМОЗ</button><button data-control="hand">РУЧНИК</button><button data-control="gas">ГАЗ</button></div>
+      <button class="exit" id="exitBtn">МЕНЮ</button>
+    </div>
+    <div class="toast" id="toast"></div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

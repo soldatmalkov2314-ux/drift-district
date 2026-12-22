@@ -1,0 +1,6 @@
+{
+  "appId": "com.driftdistrict.game",
+  "appName": "Drift District",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}
