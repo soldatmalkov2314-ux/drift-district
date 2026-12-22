@@ -14,17 +14,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Find game project
-        run: |
-          FILE=$(find . -type f -name package.json -not -path '*/node_modules/*' -print -quit)
-          if [ -z "$FILE" ]; then
-            echo "package.json not found!"
-            exit 1
-          fi
-          DIR=$(dirname "$FILE")
-          echo "PROJECT_DIR=$DIR" >> "$GITHUB_ENV"
-          echo "Found project in: $DIR"
-
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -37,35 +26,52 @@ jobs:
           java-version: 17
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v4
-        with:
-          packages: 'platform-tools'
+        uses: android-actions/setup-android@v3
 
       - name: Install Android packages
-        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+        run: |
+          sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Prepare game files
+        run: |
+          echo "Checking project..."
+          ls -la
+          test -f package.json
+          test -f index.html
+          test -f main.js
+
+          mkdir -p src
+          cp main.js src/main.js
+
+          if [ -f style.css ]; then
+            cp style.css src/style.css
+          fi
+
+          sed -i 's|/src/main.js|/main.js|g' index.html
+
+          echo "Checking entry point..."
+          grep -n "main.js" index.html
+          test -f src/main.js
 
       - name: Install dependencies
-        working-directory: ${{ env.PROJECT_DIR }}
         run: npm install
 
-      - name: Build web game
-        working-directory: ${{ env.PROJECT_DIR }}
+      - name: Build game
         run: npm run build
 
       - name: Add Android platform
-        working-directory: ${{ env.PROJECT_DIR }}
         run: npx cap add android
 
       - name: Sync Capacitor
-        working-directory: ${{ env.PROJECT_DIR }}
         run: npx cap sync android
 
       - name: Build APK
-        working-directory: ${{ env.PROJECT_DIR }}/android
+        working-directory: android
         run: ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Drift-District-APK
-          path: ${{ env.PROJECT_DIR }}/android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
