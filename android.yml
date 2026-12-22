@@ -1,3 +1,4 @@
+
 name: Build Drift District APK
 
 on:
@@ -8,17 +9,25 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Check project files
+      - name: Fix project structure
         run: |
-          echo "Repository root:"
-          ls -la
+          mkdir -p src
+          if [ -f main.js ] && [ ! -f src/main.js ]; then
+            mv main.js src/main.js
+          fi
+          if [ -f style.css ] && [ ! -f src/style.css ]; then
+            mv style.css src/style.css
+          fi
           test -f package.json
-          test -f capacitor.config.json
           test -f index.html
+          test -f src/main.js
+          test -f src/style.css
+          test -f capacitor.config.json
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -34,23 +43,23 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Android SDK packages
+      - name: Install Android packages
         run: |
           sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Install dependencies
         run: npm install
 
-      - name: Build web game
+      - name: Build game
         run: npm run build
 
       - name: Add Android platform
         run: npx cap add android
 
-      - name: Sync Capacitor
+      - name: Sync Android
         run: npx cap sync android
 
-      - name: Build debug APK
+      - name: Build APK
         working-directory: android
         run: ./gradlew assembleDebug
 
