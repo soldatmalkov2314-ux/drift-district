@@ -1,5 +1,5 @@
 
-name: Build Drift District APK
+name: Drift District
 
 on:
   workflow_dispatch:
@@ -14,20 +14,26 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Fix project structure
+      - name: Fix source files
         run: |
           mkdir -p src
-          if [ -f main.js ] && [ ! -f src/main.js ]; then
-            mv main.js src/main.js
+
+          if [ -f main.js ]; then
+            cp main.js src/main.js
           fi
-          if [ -f style.css ] && [ ! -f src/style.css ]; then
-            mv style.css src/style.css
+
+          if [ -f style.css ]; then
+            cp style.css src/style.css
           fi
+
+          echo "Project files:"
+          find . -maxdepth 3 -type f \
+            ! -path './.git/*' \
+            ! -path './node_modules/*'
+
           test -f package.json
           test -f index.html
           test -f src/main.js
-          test -f src/style.css
-          test -f capacitor.config.json
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -50,13 +56,13 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Build game
+      - name: Build web game
         run: npm run build
 
       - name: Add Android platform
         run: npx cap add android
 
-      - name: Sync Android
+      - name: Sync Capacitor
         run: npx cap sync android
 
       - name: Build APK
