@@ -1,9 +1,10 @@
+
 name: Build Drift District APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [ "main", "master" ]
+    branches: [main, master]
 
 jobs:
   build:
@@ -26,6 +27,12 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          tools: ""
+          packages: |
+            platform-tools
+            platforms;android-34
+            build-tools;34.0.0
 
       - name: Install dependencies
         run: npm install
