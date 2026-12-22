@@ -1,5 +1,5 @@
 
-name: Drift District
+name: Build Drift District APK
 
 on:
   workflow_dispatch:
@@ -13,27 +13,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Fix source files
-        run: |
-          mkdir -p src
-
-          if [ -f main.js ]; then
-            cp main.js src/main.js
-          fi
-
-          if [ -f style.css ]; then
-            cp style.css src/style.css
-          fi
-
-          echo "Project files:"
-          find . -maxdepth 3 -type f \
-            ! -path './.git/*' \
-            ! -path './node_modules/*'
-
-          test -f package.json
-          test -f index.html
-          test -f src/main.js
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -53,10 +32,31 @@ jobs:
         run: |
           sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
+      - name: Prepare game files
+        run: |
+          echo "Checking project..."
+          ls -la
+          test -f package.json
+          test -f index.html
+          test -f main.js
+
+          mkdir -p src
+          cp main.js src/main.js
+
+          if [ -f style.css ]; then
+            cp style.css src/style.css
+          fi
+
+          sed -i 's|/src/main.js|/main.js|g' index.html
+
+          echo "Checking entry point..."
+          grep -n "main.js" index.html
+          test -f src/main.js
+
       - name: Install dependencies
         run: npm install
 
-      - name: Build web game
+      - name: Build game
         run: npm run build
 
       - name: Add Android platform
