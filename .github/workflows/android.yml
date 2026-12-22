@@ -28,12 +28,24 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          packages: platform-tools
 
-      - name: Install Android SDK packages
+      - name: Install Android SDK
         run: |
           sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Prepare project files
+        run: |
+          mkdir -p src
+          if [ -f main.js ]; then cp main.js src/main.js; fi
+          if [ -f style.css ]; then cp style.css src/style.css; fi
+          if [ ! -f src/main.js ]; then
+            echo "ERROR: main.js not found"
+            exit 1
+          fi
+
+      - name: Fix HTML entry
+        run: |
+          sed -i 's|src="/src/main.js"|src="/main.js"|' index.html
 
       - name: Install dependencies
         run: npm install
@@ -51,19 +63,16 @@ jobs:
         run: |
           python3 - <<'PY'
           import xml.etree.ElementTree as ET
-
           path = "android/app/src/main/AndroidManifest.xml"
           tree = ET.parse(path)
           root = tree.getroot()
           ns = "{http://schemas.android.com/apk/res/android}"
-
           for activity in root.iter("activity"):
               for intent in activity.findall("intent-filter"):
-                  actions = [x.get(ns + "name") for x in intent.findall("action")]
-                  categories = [x.get(ns + "name") for x in intent.findall("category")]
-                  if "android.intent.action.MAIN" in actions and "android.intent.category.LAUNCHER" in categories:
-                      activity.set(ns + "screenOrientation", "landscape")
-
+                  actions = [x.get(ns+"name") for x in intent.findall("action")]
+                  cats = [x.get(ns+"name") for x in intent.findall("category")]
+                  if "android.intent.action.MAIN" in actions and "android.intent.category.LAUNCHER" in cats:
+                      activity.set(ns+"screenOrientation", "landscape")
           tree.write(path, encoding="utf-8", xml_declaration=True)
           PY
 
