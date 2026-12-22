@@ -28,10 +28,12 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - name: Install Android SDK packages
         run: |
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Install dependencies
         run: npm install
@@ -47,7 +49,23 @@ jobs:
 
       - name: Set landscape orientation
         run: |
-          sed -i 's/<activity /<activity android:screenOrientation="landscape" /' android/app/src/main/AndroidManifest.xml
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+
+          path = "android/app/src/main/AndroidManifest.xml"
+          tree = ET.parse(path)
+          root = tree.getroot()
+          ns = "{http://schemas.android.com/apk/res/android}"
+
+          for activity in root.iter("activity"):
+              for intent in activity.findall("intent-filter"):
+                  actions = [x.get(ns + "name") for x in intent.findall("action")]
+                  categories = [x.get(ns + "name") for x in intent.findall("category")]
+                  if "android.intent.action.MAIN" in actions and "android.intent.category.LAUNCHER" in categories:
+                      activity.set(ns + "screenOrientation", "landscape")
+
+          tree.write(path, encoding="utf-8", xml_declaration=True)
+          PY
 
       - name: Build APK
         run: |
